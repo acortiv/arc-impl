@@ -85,7 +85,7 @@ impl<T> Arc<T> {
     pub fn get_mut(arc: &mut Self) -> Option<&mut T> {
         if arc.weak.data().alloc_ref_count.load(Ordering::Relaxed) == 1 {
             fence(Ordering::Acquire);
-            // Safety: Nothing elsee can access the data, since
+            // Safety: Nothing else can access the data, since
             // there's only one Arc, to which we have exclusive access,
             // and no Weak pointers.
             let arcdata = unsafe { arc.weak.ptr.as_mut() };
