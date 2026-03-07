@@ -23,6 +23,21 @@ impl<T> Arc<T> {
         }
     }
 
+    /// The returned mutable reference inherits the lifetimme of the argument,
+    /// meaning that nothing can use the original Arc as long as the returned &mut T is still around,
+    /// allowing for safe mutatuion.
+    pub fn get_mut(arc: &mut Self) -> Option<&mut T> {
+        if arc.data().ref_count.load(Ordering::Relaxed) == 1 {
+            fence(Ordering::Acquire);
+            // Safety: Nothing else can access the data,
+            // since there's only one Arc,
+            // to which we have exclusive access
+            unsafe { Some(&mut arc.ptr.as_mut().data) }
+        } else {
+            None
+        }
+    }
+
     fn data(&self) -> &ArcData<T> {
         unsafe { self.ptr.as_ref() }
     }
